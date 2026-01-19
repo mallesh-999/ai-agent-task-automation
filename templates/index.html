@@ -1,0 +1,63 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <title>AI Agent Chat</title>
+    <style>
+        body { font-family: Arial, sans-serif; margin: 40px; }
+        #chat { border: 1px solid #ccc; padding: 10px; height: 400px; overflow-y: scroll; }
+        .user { color: blue; }
+        .ai { color: green; }
+        #inputBox { width: 80%; padding: 10px; }
+        #sendBtn { padding: 10px; }
+    </style>
+</head>
+<body>
+    <h1>AI Agent Chat</h1>
+    <div id="chat"></div>
+    <input type="text" id="inputBox" placeholder="Type your message..." />
+    <button id="sendBtn">Send</button>
+
+    <script>
+        const chatDiv = document.getElementById("chat");
+        const inputBox = document.getElementById("inputBox");
+        const sendBtn = document.getElementById("sendBtn");
+
+        function appendMessage(sender, text) {
+            const p = document.createElement("p");
+            p.className = sender;
+            p.textContent = sender === "user" ? "You: " + text : "AI: " + text;
+            chatDiv.appendChild(p);
+            chatDiv.scrollTop = chatDiv.scrollHeight;
+        }
+
+        async function sendMessage() {
+            const msg = inputBox.value.trim();
+            if (!msg) return;
+            appendMessage("user", msg);
+            inputBox.value = "";
+
+            try {
+                const res = await fetch("/chat", {
+                    method: "POST",
+                    headers: { "Content-Type": "application/json" },
+                    body: JSON.stringify({ message: msg })
+                });
+                const data = await res.json();
+                if (data.reply) {
+                    appendMessage("ai", data.reply);
+                } else {
+                    appendMessage("ai", "[No reply]");
+                }
+            } catch (err) {
+                appendMessage("ai", "[Error: " + err + "]");
+            }
+        }
+
+        sendBtn.addEventListener("click", sendMessage);
+        inputBox.addEventListener("keypress", (e) => {
+            if (e.key === "Enter") sendMessage();
+        });
+    </script>
+</body>
+</html>
